@@ -1,0 +1,19 @@
+[package]
+name = "seed-ling"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+description = "Say what this project does in one line"
+license = "MIT"
+publish = false
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+too_many_lines = "warn"
