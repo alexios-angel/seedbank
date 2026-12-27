@@ -1,0 +1,3 @@
+#!/bin/sh -ex
+# Everything that CI checks.
+./mvnw --batch-mode --no-transfer-progress verify
