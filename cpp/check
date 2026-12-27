@@ -1,0 +1,4 @@
+#!/bin/sh -ex
+# Everything that CI checks. Mend the format first with the same command and -i.
+clang-format --dry-run --Werror $(find include src tests -name '*.[ch]' -o -name '*.cpp')
+cmake --workflow --preset debug
