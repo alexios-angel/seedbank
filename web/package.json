@@ -1,0 +1,21 @@
+{
+  "name": "seed-ling",
+  "version": "0.1.0",
+  "description": "Say what this project does in one line",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "@types/bun": "^1.5.0",
+    "@xmldom/xmldom": "^0.9.12",
+    "prettier": "^3.10.3",
+    "sass": "^2.3.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}

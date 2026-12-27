@@ -1,0 +1,7 @@
+#!/bin/sh -ex
+# Everything that CI checks. Mend the format first with: bun run format
+bun install --frozen-lockfile
+bunx prettier --check .
+bunx tsc
+bun run build
+bun test

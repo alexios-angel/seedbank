@@ -1,0 +1,23 @@
+<!doctype html>
+<!-- Write this page as XML too: close each element, and give each attribute a value in quotes. The
+     build saves it a second time as index.xhtml, and a test reads that with an XML parser. -->
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>seed-ling</title>
+    <link rel="stylesheet" href="/src/style.scss" />
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <main>
+      <h1>seed-ling</h1>
+      <form id="greeter">
+        <label for="name">Your name</label>
+        <input id="name" name="name" autocomplete="given-name" />
+        <button type="submit">Greet</button>
+      </form>
+      <p id="greeting" role="status"></p>
+    </main>
+  </body>
+</html>
