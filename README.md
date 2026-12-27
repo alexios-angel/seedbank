@@ -22,21 +22,13 @@ Each one comes with:
 
 ## Plant
 
-With nothing but [gh](https://cli.github.com), signed in:
-
 ```sh
-gh api -H 'Accept: application/vnd.github.raw' repos/alexios-angel/seedbank/contents/plant |
-  bash -s -- python ~/code/my-tool
+gh repo clone alexios-angel/seedbank /tmp/seedbank -- --depth 1
+/tmp/seedbank/plant python ~/code/my-tool
 ```
 
-Or from a clone: `./plant python ~/code/my-tool`. The project takes the folder's name, `my-tool` for
-the package and `my_tool` in code. Nothing is committed yet, and git uses your own name and address.
-
-To look at a seed as it is, without planting it:
-
-```sh
-gh api repos/alexios-angel/seedbank/tarball | tar -xz --strip-components=1 --wildcards '*/python/*'
-```
+The project takes the folder's name, `my-tool` for the package and `my_tool` in code. Nothing is
+committed yet, and git uses your own name and address.
 
 ## Tend
 
@@ -44,17 +36,11 @@ gh api repos/alexios-angel/seedbank/tarball | tar -xz --strip-components=1 --wil
 does so for these two. Bring the ignore files up to date from the fork:
 
 ```sh
-while read -r seed file; do
-  gh api -H 'Accept: application/vnd.github.raw' \
-    "repos/alexios-angel/gitignore/contents/Projects/$file.gitignore" > "$seed/.gitignore"
-done <<'END'
-python Python
-rust Rust
-python-rust Python-Rust
-web Web
-java Java
-cpp C-C%2B%2B
-END
+gh repo clone alexios-angel/gitignore /tmp/gitignore -- --depth 1
+for seed in Python Rust Python-Rust Web Java; do
+  cp "/tmp/gitignore/Projects/$seed.gitignore" "${seed,,}/.gitignore"
+done
+cp /tmp/gitignore/Projects/C-C++.gitignore cpp/.gitignore
 ```
 
 [MIT](LICENSE)

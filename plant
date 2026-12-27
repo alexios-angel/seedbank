@@ -2,7 +2,7 @@
 # Start a project from a template:  plant KIND FOLDER
 #
 # KIND is python, rust, python-rust, web, java or cpp. The project is named after FOLDER, which must
-# not exist yet. In a clone this takes the last commit there; on its own it asks GitHub through gh.
+# not exist yet. The template is taken from the last commit of the clone that this script is in.
 set -euo pipefail
 
 usage() { echo "usage: plant python|rust|python-rust|web|java|cpp FOLDER" >&2; exit 2; }
@@ -20,14 +20,8 @@ mkdir -p "$(dirname "$folder")"
 parent=$(cd "$(dirname "$folder")" && pwd)
 work=$(mktemp -d "$parent/.plant.XXXXXX")
 trap 'rm -rf "$work"' EXIT
-here=$(dirname "${BASH_SOURCE[0]:-/nowhere/plant}")
-if [ -d "$here/common" ]; then
-    git -C "$here" archive --prefix=seedbank/ HEAD common "$kind" > "$work/all.tar"
-else
-    gh api repos/alexios-angel/seedbank/tarball | gzip -d > "$work/all.tar"
-fi
 mkdir "$work/all" "$work/project"
-tar -xf "$work/all.tar" -C "$work/all" --strip-components=1
+git -C "$(dirname "${BASH_SOURCE[0]}")" archive HEAD common "$kind" | tar -x -C "$work/all"
 cp -R "$work/all/common/." "$work/all/$kind/." "$work/project/"
 
 cd "$work/project"
