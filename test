@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Plant each kind (or the ones named) under a short and a long name, and run its own check.
+set -euo pipefail
+cd "$(dirname "$0")"
+[ $# -gt 0 ] || set -- python rust python-rust web java cpp
+beds=$(mktemp -d)
+trap 'rm -rf "$beds"' EXIT
+
+for bad in Upper under_score 'a;b' ../x/-dash; do
+    if ./plant python "$beds/$bad" 2> /dev/null; then echo "plant took the name $bad" >&2; exit 1; fi
+done
+for kind in "$@"; do
+    for name in kv zebra-with-a-longer-name; do
+        ./plant "$kind" "$beds/$kind/$name"
+        if ./plant "$kind" "$beds/$kind/$name" 2> /dev/null; then echo "plant wrote over a project" >&2; exit 1; fi
+        (
+            cd "$beds/$kind/$name"
+            if grep -rilE 'seed[-_]ling' .; then echo "these still hold the placeholder" >&2; exit 1; fi
+            ./check
+            # What the check made must be ignored, and what the template brought must not.
+            git add -A
+            made=$(git ls-files | grep -E '(^|/)(\.venv|target|node_modules|dist|build)/|\.so$|CLAUDE.md' || true)
+            if [ -n "$made" ]; then echo "not ignored: $made" >&2; exit 1; fi
+        )
+        for file in .gitignore .gitattributes .editorconfig .pre-commit-config.yaml .github/workflows/ci.yml AGENTS.md README.md LICENSE check; do
+            git -C "$beds/$kind/$name" ls-files --error-unmatch "$file" > /dev/null
+        done
+    done
+done
+echo "All grew: $*"

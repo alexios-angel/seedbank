@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# Start a project from a template:  plant KIND FOLDER
+#
+# KIND is python, rust, python-rust, web, java or cpp. The project is named after FOLDER, which must
+# not exist yet. In a clone this takes the last commit there; on its own it asks GitHub through gh.
+set -euo pipefail
+
+usage() { echo "usage: plant python|rust|python-rust|web|java|cpp FOLDER" >&2; exit 2; }
+[ $# -eq 2 ] || usage
+kind=$1 folder=${2%/}
+case $kind in python | rust | python-rust | web | java | cpp) ;; *) usage ;; esac
+name=$(basename "$folder")
+if ! [[ $name =~ ^[a-z][a-z0-9]*(-[a-z0-9]+)*$ ]]; then
+    echo "plant: \"$name\" must be lower-case words with dashes, such as my-tool" >&2; exit 2
+fi
+if [ -e "$folder" ]; then echo "plant: $folder is there already" >&2; exit 1; fi
+
+# Unpack next to the target and move at the end, so that a failure leaves no half a project.
+mkdir -p "$(dirname "$folder")"
+parent=$(cd "$(dirname "$folder")" && pwd)
+work=$(mktemp -d "$parent/.plant.XXXXXX")
+trap 'rm -rf "$work"' EXIT
+here=$(dirname "${BASH_SOURCE[0]:-/nowhere/plant}")
+if [ -d "$here/common" ]; then
+    git -C "$here" archive --prefix=seedbank/ HEAD common "$kind" > "$work/all.tar"
+else
+    gh api repos/alexios-angel/seedbank/tarball | gzip -d > "$work/all.tar"
+fi
+mkdir "$work/all" "$work/project"
+tar -xf "$work/all.tar" -C "$work/all" --strip-components=1
+cp -R "$work/all/common/." "$work/all/$kind/." "$work/project/"
+
+cd "$work/project"
+snake=${name//-/_}
+find . -depth -name '*seed[-_]ling*' | while IFS= read -r path; do
+    base=$(basename "$path")
+    base=${base//seed-ling/$name}
+    mv "$path" "$(dirname "$path")/${base//seed_ling/$snake}"
+done
+find . -type f -exec perl -pi -e \
+    "s/seed-ling/$name/g; s/seed_ling/$snake/g; s/SEED_LING/\U$snake\E/g" {} +
+perl -pi -e "s/\b20\d\d\b/$(date +%Y)/" LICENSE
+echo "@AGENTS.md" > CLAUDE.md # for Claude Code, which reads only this name; git leaves it out
+
+git init -q -b main
+cd "$parent"
+mv "$work/project" "$parent/$name"
+if command -v pre-commit > /dev/null; then
+    (cd "$parent/$name" && pre-commit install > /dev/null)
+else
+    echo "plant: pre-commit is not installed, so the hooks are off" >&2
+fi
+echo "Planted $parent/$name. Run ./check there next."
