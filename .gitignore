@@ -1,0 +1,95 @@
+# House.gitignore of https://github.com/alexios-angel/gitignore
+
+# What git leaves out. The last line that matches a file
+# wins, so this section has the last word. A pattern that starts with / counts only in this folder.
+# To see which line hides a file: git check-ignore -v FILE
+
+# GitHub's templates hide folders by everyday names (lib, build, debug, target, logs, out) and files
+# such as user.model.cpp. In a folder of source code those are code.
+!/src/**/
+!/include/**/
+!/tests/**/
+!/crates/*/src/**/
+!/crates/*/tests/**/
+!/src/*/resources/**
+!*.mod*.[ch]*
+
+# What is made by a program is still left out there.
+__pycache__/
+node_modules/
+CMakeFiles/
+*.egg-info/
+*.dSYM/
+
+# Hidden files here, and hidden folders anywhere, are settings and caches of editors, AI assistants
+# and other tools, and differ from person to person. All are left out, new tools included. What a
+# project shares is named.
+/.*
+.*/
+!/.cargo/
+!/.clang-format
+!/.clang-tidy
+!/.containerignore
+!/.dockerignore
+!/.editorconfig
+!/.gitattributes
+!/.github/
+!/.gitignore
+!/.gitmodules
+!/.kernel-style.toml
+!/.mailmap
+!/.mvn/
+!/.pre-commit-config.yaml
+!/.pre-commit-hooks.yaml
+!/.prettierignore
+!/.prettierrc
+!/.python-version
+
+# Notes, plans and drafts, by people or by AI assistants, stay out as well. AGENTS.md is the one
+# file with instructions for AI assistants that a project shares.
+/*.md
+CLAUDE.md
+CLAUDE.local.md
+GEMINI.md
+!/README.md
+!/LICENSE.md
+!/CHANGELOG.md
+!/CONTRIBUTING.md
+!/CODE_OF_CONDUCT.md
+!/SECURITY.md
+!/AGENTS.md
+/scratch/
+/tmp/
+
+# Passwords and keys. This is a net and not a safe: look at what you commit.
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*credentials*.json
+client_secret*.json
+
+# Made by builds, tests and profilers. Lock files are not here: they are shared, so that all build
+# the same versions.
+/build*/
+/dist/
+/out/
+/wheels/
+/coverage/
+/lcov.info
+*.pyd
+*.whl
+*.prof
+*.profraw
+*.profdata
+perf.data*
+flamegraph*.svg
+
+# Left behind by editors, downloads and merges
+*:Zone.Identifier
+*~
+*.sw[op]
+*.orig
+*.rej
+*.log
